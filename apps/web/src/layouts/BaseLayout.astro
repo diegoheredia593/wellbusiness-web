@@ -121,7 +121,17 @@ const pageTitle = title === marca.nombre ? title : `${title} · ${marca.nombre}`
           { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
         );
 
+        // Lo que ya está en pantalla cuando corre el script se deja tal cual.
+        // El navegador ya lo pintó (este script corre en `astro:page-load`,
+        // a veces 1–2 s después del primer pintado), así que ocultarlo para
+        // animarlo producía un parpadeo visible → oculto → aparece en cada
+        // primera carga, y además retrasaba el LCP. Solo se animan los
+        // elementos que todavía están fuera de la pantalla.
+        const alto = window.innerHeight || document.documentElement.clientHeight;
+
         items.forEach((el, i) => {
+          const r = el.getBoundingClientRect();
+          if (r.top < alto && r.bottom > 0) return;
           el.style.animationDelay = `${Math.min(i % 4, 3) * 70}ms`;
           el.classList.add("is-pending");
           observer.observe(el);
