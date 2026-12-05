@@ -69,6 +69,22 @@ viven en `apps/web/imagenes-origen/`, `node scripts/optimizar-imagenes.mjs` gene
 `lib/fotos.ts` arma su `srcset`. Si cambias un PNG de `imagenes-origen/`, vuelve a correr el script y
 sube los archivos generados. (`favicon.png` y `apple-touch-icon.png` siguen en PNG, como exigen los navegadores.)
 
+## SEO (diciembre 2026)
+
+- Dominio canónico: **`https://idrocomsolutions.com`** (sin `www`), fijado en `site` de
+  `astro.config.mjs`. `src/middleware.ts` redirige `www.idrocomsolutions.com` → raíz con 301.
+- `BaseLayout` pone `<link rel="canonical">` (salvo en páginas `noindex`), `og:url`, `og:locale`,
+  `og:image` y `twitter:image`. Imagen para compartir: la portada del producto en `/catalogo/<slug>`;
+  en el resto, el logo (`/images/brand/wellbusiness-logo-960.webp`).
+- `/sitemap.xml` (`src/pages/sitemap.xml.ts`): páginas fijas + un URL por producto. Una página nueva
+  hay que sumarla a `PAGINAS` ahí. `public/robots.txt` lo anuncia.
+- Datos estructurados JSON-LD (`src/lib/seo.ts`): `LocalBusiness` en el inicio, `Product` +
+  `BreadcrumbList` en cada producto, `FAQPage` en Contacto. Solo con datos que ya publica el sitio:
+  sin ciudad ni horario estructurado (la plataforma no los da completos), sin precio y sin
+  `parentOrganization` (relación legal pendiente).
+- Parpadeo al cargar (corregido): el script de `[data-reveal]` ya no oculta lo que está en pantalla
+  cuando corre; solo anima lo que está fuera de pantalla.
+
 ## Redirecciones `/medios/<clave>`
 
 El sitio antes servía las fotos en `/medios/<clave>` (KV). Hoy cada una de las 67 claves viejas

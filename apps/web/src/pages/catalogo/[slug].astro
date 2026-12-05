@@ -10,6 +10,7 @@ import SectionHeading from "../../components/SectionHeading.astro";
 import { getBlocks, marcaDe, contactoDe, getProductos } from "../../lib/content";
 import { contactHref } from "../../utils/url";
 import { whatsappLink } from "../../utils/whatsapp";
+import { jsonLdProducto, jsonLdMigas } from "../../lib/seo";
 
 const b = await getBlocks();
 const marca = marcaDe(b);
@@ -23,10 +24,28 @@ if (!product) {
 }
 
 const related = productos.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 4);
+const portada = product.fotos[0];
+const imagenCompartir = portada
+  ? { src: portada.src, ancho: portada.ancho, alto: portada.alto, alt: portada.alt || product.name }
+  : undefined;
+const urlProducto = new URL(`/catalogo/${product.slug}`, Astro.site ?? Astro.url).href;
+const jsonLd = [
+  jsonLdProducto(product, urlProducto),
+  ...(Astro.site
+    ? [jsonLdMigas([["Catálogo Motorola", "/catalogo"], [product.name, `/catalogo/${product.slug}`]], Astro.site)]
+    : []),
+];
 const whatsappMessage = `Quiero más información sobre "${product.name}"`;
 ---
 
-<BaseLayout title={product.name} description={product.summary} marca={marca} contacto={contacto}>
+<BaseLayout
+  title={product.name}
+  description={product.summary}
+  marca={marca}
+  contacto={contacto}
+  imagen={imagenCompartir}
+  jsonLd={jsonLd}
+>
   <div class="mx-auto max-w-7xl px-5 pt-8 sm:px-8">
     <nav aria-label="Ruta de navegación" class="flex items-center gap-1.5 text-sm text-brand-slate">
       <a href="/catalogo" class="font-medium hover:text-brand-steel">Catálogo Motorola</a>

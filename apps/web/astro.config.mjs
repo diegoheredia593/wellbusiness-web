@@ -20,9 +20,9 @@ const redirects = Object.fromEntries(
 
 // https://astro.build/config
 export default defineConfig({
-  // TODO: set the real production domain once it is confirmed, then re-enable
-  // `site` (needed for canonical URLs / a future sitemap).
-  // site: 'https://www.example.com',
+  // Dominio canónico: el sin `www`. Da las URLs absolutas de `<link rel="canonical">`,
+  // `og:url`, el JSON-LD y `/sitemap.xml`; `src/middleware.ts` redirige `www` aquí (301).
+  site: 'https://idrocomsolutions.com',
   // Hybrid rendering (Fase 4): stays 'static' (the default) — most pages
   // read content from D1 so they opt out individually via
   // `export const prerender = false`. `404.astro` is ALSO `prerender = false`

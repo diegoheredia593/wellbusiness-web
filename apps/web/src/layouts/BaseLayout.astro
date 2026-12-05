@@ -45,11 +45,34 @@ interface Props {
   noindex?: boolean;
   marca?: Marca;
   contacto?: Contacto;
+  /**
+   * Imagen para compartir (WhatsApp, Facebook, etc.): una foto real de la página, p. ej. la portada
+   * de un producto. Sin ella se usa el logo del sitio.
+   */
+  imagen?: { src: string; ancho?: number; alto?: number; alt?: string };
+  /** Datos estructurados (schema.org) de la página; cada objeto sale en su propio `<script type="application/ld+json">`. */
+  jsonLd?: Record<string, unknown>[];
 }
 
-const { title, description, noindex = false, marca = MARCA_FALLBACK, contacto = CONTACTO_FALLBACK } = Astro.props;
+const {
+  title,
+  description,
+  noindex = false,
+  marca = MARCA_FALLBACK,
+  contacto = CONTACTO_FALLBACK,
+  imagen,
+  jsonLd = [],
+} = Astro.props;
 const pageDescription = description ?? marca.descripcionPorDefecto;
 const pageTitle = title === marca.nombre ? title : `${title} · ${marca.nombre}`;
+
+// URL canónica: siempre el dominio de `site` (sin `www`) y sin query string.
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const LOGO_COMPARTIR = { src: "/images/brand/wellbusiness-logo-960.webp", ancho: 960, alto: 536, alt: marca.nombre };
+const imagenCompartir = imagen ?? LOGO_COMPARTIR;
+const imagenCompartirUrl = new URL(imagenCompartir.src, Astro.site ?? Astro.url).href;
+// `<` escapado para que ningún texto del contenido pueda cerrar el <script> del JSON-LD.
+const aJsonLd = (dato: Record<string, unknown>) => JSON.stringify(dato).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
@@ -65,14 +88,23 @@ const pageTitle = title === marca.nombre ? title : `${title} · ${marca.nombre}`
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {!noindex && canonical && <link rel="canonical" href={canonical} />}
 
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_EC" />
     <meta property="og:site_name" content={marca.nombre} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
-    <meta name="twitter:card" content="summary" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={imagenCompartirUrl} />
+    {imagenCompartir.ancho && <meta property="og:image:width" content={String(imagenCompartir.ancho)} />}
+    {imagenCompartir.alto && <meta property="og:image:height" content={String(imagenCompartir.alto)} />}
+    {imagenCompartir.alt && <meta property="og:image:alt" content={imagenCompartir.alt} />}
+    <meta name="twitter:card" content={imagen ? "summary_large_image" : "summary"} />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={imagenCompartirUrl} />
+    {jsonLd.map((dato) => <script type="application/ld+json" set:html={aJsonLd(dato)} />)}
     <meta name="theme-color" content="#172434" />
 
     <ClientRouter />
